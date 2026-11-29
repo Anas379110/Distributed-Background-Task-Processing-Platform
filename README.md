@@ -1,7 +1,6 @@
 # Distributed Background Task Processing Platform
 **Distributed Background Task Processing Platform** · Classification: Software Engineering
 
-> Private client work — the source code is not public.
 > This repository contains project documentation only and does not include source code.
 
 ## Project Overview
