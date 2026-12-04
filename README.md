@@ -2,6 +2,8 @@
 
 A background task service: submit tasks over a REST API, workers run them by priority, failed tasks retry with exponential backoff, and tasks that run out of retries land in a dead-letter queue you can inspect and requeue.
 
+**Live:** https://distributed-background-task-processing.onrender.com/ (free Render instance: sleeps after 15 minutes idle and takes about a minute to wake; the disk resets, so SQLite data and in-memory rooms do not persist).
+
 ## What it does
 - Priority queues: high, normal, low. A single worker always takes the highest-priority ready task first (covered by a test).
 - Retries: up to `max_retries` (0-10), delay doubles on each attempt.
