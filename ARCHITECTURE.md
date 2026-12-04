@@ -1,3 +1,5 @@
+> Note: this document describes the target design. The current build is the single-process engine described in README.md (threads, SQLite, FastAPI). Redis, RabbitMQ and separate services are future development.
+
 # 🏗️ المعمارية — منصة معالجة المهام الخلفية الموزعة
 
 ## نظرة عامة على المعمارية

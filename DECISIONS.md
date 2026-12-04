@@ -1,3 +1,5 @@
+> Note: this document describes the target design. The current build is the single-process engine described in README.md (threads, SQLite, FastAPI). Redis, RabbitMQ and separate services are future development.
+
 # 📋 القرارات المعمارية (ADR) — منصة معالجة المهام الخلفية الموزعة
 
 سجل موجز لأهم القرارات التقنية التي تم اتخاذها في هذا المشروع، مع السياق والسبب والمقايضة (Trade-off) لكل قرار.

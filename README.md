@@ -1,20 +1,31 @@
 # Distributed Background Task Processing Platform
-**Distributed Background Task Processing Platform** · Classification: Software Engineering
 
-> This repository contains project documentation only and does not include source code.
+A background task service: submit tasks over a REST API, workers run them by priority, failed tasks retry with exponential backoff, and tasks that run out of retries land in a dead-letter queue you can inspect and requeue.
 
-## Project Overview
-An asynchronous processing platform that handles more than 10,000 concurrent tasks.
+## What it does
+- Priority queues: high, normal, low. A single worker always takes the highest-priority ready task first (covered by a test).
+- Retries: up to `max_retries` (0-10), delay doubles on each attempt.
+- Dead-letter queue: `GET /dlq`, `POST /tasks/{id}/requeue`.
+- Monitoring: `GET /stats`, `GET /tasks?status=...`, and a live dashboard at `/`.
+- Persistence: task state is written to SQLite; finished and dead tasks survive a restart, and unfinished ones are requeued on start.
+- Task types: echo, sleep, flaky, fail, sum.
 
-## Highlights
-- Priority queues, retry logic, and error queues
-- FastAPI REST for task monitoring
-- Deployed on AWS EC2 with Auto-Scaling
+## Measured
+- 10,000 echo tasks processed by 8 worker threads in about 0.3 s on a local machine (test `test_throughput_10000_tasks_processed`). This is an in-process engine, so it measures this design, not a multi-node cluster.
 
-## Role
-Software Engineer: architectural design, building core components, deployment, and automation.
+## Limits
+- Workers run as threads inside one process. There is no Celery, Redis or PostgreSQL in this version.
+- The hosted free instance has an ephemeral disk and sleeps when idle, so state may reset.
 
-## Technologies Used
-Python, Celery, Redis, FastAPI, PostgreSQL, Docker, AWS
+## Run
+```
+docker compose up --build        # http://localhost:8080
+pip install -r requirements-dev.txt && python -m pytest -q
+```
 
-Details in [TECHSTACK.md](./TECHSTACK.md).
+## Stack
+Python, FastAPI, SQLite, Docker, GitHub Actions (tests and a container smoke test), Render.
+
+## Future development
+- Redis-backed queue and separate worker processes for horizontal scale.
+- PostgreSQL storage, scheduled tasks, per-task timeouts, and authentication.

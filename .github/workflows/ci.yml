@@ -1,0 +1,21 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt && python -m pytest -q
+      - run: docker compose up -d --build
+      - name: smoke test
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/health >/dev/null && break; sleep 2; done
+          ID=$(curl -fsS -X POST http://localhost:8080/tasks -H 'content-type: application/json' -d '{"type":"sum","payload":{"numbers":[1,2,3]}}' | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
+          for i in $(seq 1 20); do curl -fsS http://localhost:8080/tasks/$ID | grep -q '"status":"done"' && break; sleep 1; done
+          curl -fsS http://localhost:8080/tasks/$ID | grep -q '"sum":6'
+      - run: docker compose down
