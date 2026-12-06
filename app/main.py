@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from .engine import Engine, HANDLERS
@@ -77,7 +77,7 @@ def stats():
     return engine.stats()
 
 
-PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Priority task queue with workers, retries and live status, built on FastAPI."><meta property="og:type" content="website"><meta property="og:title" content="Distributed Background Task Processing Platform"><meta property="og:description" content="Priority task queue with workers, retries and live status, built on FastAPI."><meta property="og:image" content="https://distributed-background-task-processing.onrender.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://distributed-background-task-processing.onrender.com/og.png">
 <title>Task Processing Platform</title>
 <style>body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}main{max-width:900px;margin:0 auto;padding:20px}
 h1{font-size:1.4rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.card{background:#1e293b;border-radius:8px;padding:12px;text-align:center}
@@ -106,3 +106,9 @@ tick();setInterval(tick,1500);
 @app.get("/", response_class=HTMLResponse)
 def index():
     return PAGE
+
+
+@app.get("/og.png", include_in_schema=False)
+def og_image():
+    import os
+    return FileResponse(os.path.join(os.path.dirname(__file__), "og.png"), media_type="image/png")
